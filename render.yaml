@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: gestores-maps
+    runtime: python
+    pythonVersion: 3.11.11
+    
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn --bind 0.0.0.0:$PORT app:app"
+    
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GESTORES_SECRET_KEY
+        generateValue: true
+      - key: GESTORES_COOKIE_SECURE
+        value: "true"
+      - key: DATA_DIR
+        value: /var/data
+      - key: RENDER
+        value: "true"
+    
+    disk:
+      - name: gestores-data
+        mountPath: /var/data
+        sizeGB: 1
+    
+    healthCheckPath: /api/session
+    preDeployCommand: "mkdir -p /var/data"
